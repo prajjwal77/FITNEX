@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main-content}, ~{::head-extra}, ~{::scripts})}">
+<head>
+    <title>Cart — FTINEX</title>
+    <th:block th:fragment="head-extra"></th:block>
+</head>
+<body>
+<main th:fragment="main-content">
+    <div class="container py-5">
+        <h1 class="section-title mb-5">YOUR BAG</h1>
+
+        <div th:if="${cart != null && !cart.items.isEmpty()}">
+            <div class="row g-4">
+                <!-- Cart Items -->
+                <div class="col-lg-8">
+                    <div class="cart-item-card" th:each="item : ${cart.items}">
+                        <div class="row align-items-center g-3">
+                            <div class="col-3 col-md-2">
+                                <img th:src="${item.product.imageUrl != null ? item.product.imageUrl : 'https://via.placeholder.com/100x120/1a1a1a/fff?text=F'}"
+                                     class="cart-item-img"/>
+                            </div>
+                            <div class="col-9 col-md-5">
+                                <div class="cart-item-category" th:text="${item.product.category?.name}"></div>
+                                <h6 class="cart-item-name" th:text="${item.product.name}"></h6>
+                                <small class="text-muted" th:if="${item.selectedSize != null && !item.selectedSize.isEmpty()}">
+                                    Size: <span th:text="${item.selectedSize}"></span>
+                                </small>
+                                <small class="text-muted ms-2" th:if="${item.selectedColor != null && !item.selectedColor.isEmpty()}">
+                                    Color: <span th:text="${item.selectedColor}"></span>
+                                </small>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <form th:action="@{/cart/update/{id}(id=${item.id})}" method="post"
+                                      class="qty-form">
+                                    <div class="qty-control-sm">
+                                        <button type="button" class="qty-btn-sm"
+                                                th:onclick="'updateQty(this,' + ${item.id} + ',-1)'">−</button>
+                                        <span class="qty-val" th:text="${item.quantity}"></span>
+                                        <button type="button" class="qty-btn-sm"
+                                                th:onclick="'updateQty(this,' + ${item.id} + ',1)'">+</button>
+                                    </div>
+                                    <input type="hidden" name="quantity" th:id="'q-' + ${item.id}"
+                                           th:value="${item.quantity}"/>
+                                    <button type="submit" class="btn-update-qty">Update</button>
+                                </form>
+                            </div>
+                            <div class="col-4 col-md-1 text-end">
+                                <div class="cart-item-price" th:text="'₹' + ${item.subtotal}"></div>
+                            </div>
+                            <div class="col-2 col-md-1 text-end">
+                                <form th:action="@{/cart/remove/{id}(id=${item.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-remove">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="col-lg-4">
+                    <div class="order-summary-card">
+                        <h5 class="summary-title">ORDER SUMMARY</h5>
+                        <div class="summary-row">
+                            <span>Subtotal (<span th:text="${cart.totalItems}"></span> items)</span>
+                            <span th:text="'₹' + ${cart.totalPrice}"></span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span th:text="${cart.totalPrice.doubleValue() >= 999 ? 'FREE' : '₹99'}"></span>
+                        </div>
+                        <hr/>
+                        <div class="summary-row summary-total">
+                            <span>TOTAL</span>
+                            <span th:text="'₹' + ${cart.totalPrice}"></span>
+                        </div>
+                        <a th:href="@{/orders/checkout}" class="btn btn-ftinex w-100 mt-3 btn-lg">
+                            Proceed to Checkout
+                        </a>
+                        <a th:href="@{/shop}" class="btn btn-outline-secondary w-100 mt-2">
+                            Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty Cart -->
+        <div class="text-center py-5" th:if="${cart == null || cart.items.isEmpty()}">
+            <i class="bi bi-bag display-1 text-muted"></i>
+            <h3 class="mt-4">Your bag is empty</h3>
+            <p class="text-muted">Add some bold pieces to your bag.</p>
+            <a th:href="@{/shop}" class="btn btn-ftinex btn-lg mt-3">Start Shopping</a>
+        </div>
+    </div>
+</main>
+<th:block th:fragment="scripts"></th:block>
+</body>
+</html>

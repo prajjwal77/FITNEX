@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{layout/base :: layout(~{::title}, ~{::content}, ~{::headExtra}, ~{::scripts})}">
+
+<head>
+    <title>FITNEX — Bold Fashion</title>
+    <th:block th:fragment="headExtra"></th:block>
+</head>
+
+<body>
+
+    <div th:fragment="content">
+
+        <!-- 🔥 HERO -->
+        <section class="hero-section">
+            <div class="hero-content">
+
+                <p class="hero-tagline">
+                    NEW SEASON <span th:text="${#dates.year(#dates.createNow())}"></span>
+                </p>
+
+                <h1 class="hero-title">
+                    WEAR YOUR <br>
+                    <span class="text-accent">BOLDNESS</span>
+                </h1>
+
+                <p class="hero-sub">
+                    Premium streetwear crafted for confidence & performance.
+                </p>
+
+                <div class="d-flex gap-3">
+                    <a th:href="@{/shop}" class="btn btn-ftinex btn-lg px-5">Shop Now</a>
+                    <a href="#collections" class="btn btn-ftinex-outline btn-lg px-5">Explore</a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 🔥 MARQUEE -->
+        <div class="marquee-strip">
+            <div class="marquee-track">
+
+                <!-- repeat for smooth loop -->
+                <span>FITNEX STREETWEAR</span>
+                <span>PREMIUM QUALITY</span>
+                <span>LIMITED DROPS</span>
+                <span>BUILT FOR ATHLETES</span>
+
+                <span>FITNEX STREETWEAR</span>
+                <span>PREMIUM QUALITY</span>
+                <span>LIMITED DROPS</span>
+                <span>BUILT FOR ATHLETES</span>
+
+                <span>FITNEX STREETWEAR</span>
+                <span>PREMIUM QUALITY</span>
+                <span>LIMITED DROPS</span>
+                <span>BUILT FOR ATHLETES</span>
+
+            </div>
+        </div>
+
+        <!-- 🔥 PROFILE
+        <section class="py-5" th:if="${user != null}">
+            <div class="container">
+
+                <div class="product-card p-4">
+
+                    <div class="d-flex align-items-center gap-4">
+
+                        <img th:src="${user.userProfile != null ? user.userProfile.profilePhoto : '/images/default.png'}"
+                            style="width:90px;height:90px;object-fit:cover;border-radius:50%;">
+
+                        <div>
+                            <h5 class="mb-1" th:text="${user.fullName}"></h5>
+                            <small class="text-muted" th:text="${user.email}"></small>
+
+                            <div class="mt-2">
+                                <span class="badge-stock" th:text="${user.membershipPlan}">
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </section> -->
+
+        <!-- 🔥 CATEGORIES (HORIZONTAL LOOP) -->
+        <section id="collections" class="py-5">
+            <div class="container">
+
+                <h2 class="section-title text-center mb-5">
+                    SHOP BY COLLECTION
+                </h2>
+
+                <div th:if="${#lists.isEmpty(categories)}" class="text-center">
+                    <p>No Categories Found</p>
+                </div>
+
+                <!-- HORIZONTAL SCROLL -->
+                <div class="category-scroll">
+
+                    <div class="category-track">
+
+                        <div class="category-item" th:each="cat : ${categories}">
+
+                            <a th:href="@{/shop(categoryId=${cat.id})}" class="category-card">
+
+                                <div class="category-img-wrap">
+                                    <img th:src="@{'/images/' + ${cat.imageUrl}}">
+                                </div>
+
+                                <div class="category-label">
+                                    <span th:text="${cat.name}"></span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </div>
+
+                            </a>
+
+                        </div>
+
+                        <!-- DUPLICATE (REQUIRED FOR LOOP) -->
+                        <div class="category-item" th:each="cat : ${categories}">
+                            <a th:href="@{/shop(categoryId=${cat.id})}" class="category-card">
+
+                                <div class="category-img-wrap">
+                                   <img th:src="@{'/images/' + ${cat.imageUrl}}">
+                                </div>
+
+                                <div class="category-label">
+                                    <span th:text="${cat.name}"></span>
+                                    <i class="bi bi-arrow-right"></i>
+                                </div>
+
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 🔥 PRODUCTS -->
+        <section class="py-5 bg-light-dark">
+            <div class="container">
+
+                <h2 class="section-title text-center mb-5">
+                    FEATURED PRODUCTS
+                </h2>
+
+                <!-- EMPTY STATE -->
+                <div th:if="${featuredProducts == null or #lists.isEmpty(featuredProducts)}" class="text-center">
+                    <p>No Products Available</p>
+                </div>
+
+                <!-- GRID -->
+                <div class="row g-4" th:if="${featuredProducts != null and !#lists.isEmpty(featuredProducts)}">
+
+                    <div class="col-md-3" th:each="product : ${featuredProducts}">
+
+                        <div class="product-card">
+
+                            <!-- IMAGE + LINK -->
+                            <a th:href="@{/product/{id}(id=${product.id})}" class="product-img-link">
+
+                                <img class="product-img" th:src="${product.imageUrl != null ? product.imageUrl : 'https://via.placeholder.com/100x120/1a1a1a/fff?text=F'}" alt="Product Image">
+
+                                <div class="product-overlay">
+                                    VIEW PRODUCT
+                                </div>
+
+                            </a>
+
+                            <!-- INFO -->
+                            <div class="product-info">
+
+                                <!-- CATEGORY -->
+                                <div class="product-category"
+                                    th:text="${product.category != null ? product.category.name : 'General'}">
+                                </div>
+
+                                <!-- NAME -->
+                                <div class="product-name" th:text="${product.name}">
+                                </div>
+
+                                <!-- PRICE + STOCK -->
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <div class="product-price">
+                                        ₹<span th:text="${product.price}"></span>
+                                    </div>
+
+                                    <!-- STOCK -->
+                                    <span th:if="${product.stockQuantity != null and product.stockQuantity > 0}"
+                                        class="badge-stock">
+                                        In Stock
+                                    </span>
+
+                                    <span th:if="${product.stockQuantity == null or product.stockQuantity == 0}"
+                                        class="badge-sold-out">
+                                        Sold Out
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 🔥 USP -->
+        <section class="py-5">
+            <div class="container">
+
+                <div class="row text-center g-4">
+
+                    <div class="col-md-3">
+                        <div class="usp-card">
+                            <i class="bi bi-truck usp-icon"></i>
+                            <h6>FAST DELIVERY</h6>
+                            <p>Delivered within 3–5 days</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="usp-card">
+                            <i class="bi bi-shield-check usp-icon"></i>
+                            <h6>SECURE PAYMENT</h6>
+                            <p>100% safe transactions</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="usp-card">
+                            <i class="bi bi-arrow-repeat usp-icon"></i>
+                            <h6>EASY RETURNS</h6>
+                            <p>7-day return policy</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="usp-card">
+                            <i class="bi bi-star usp-icon"></i>
+                            <h6>PREMIUM QUALITY</h6>
+                            <p>Top-tier materials</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <th:block th:fragment="scripts">
+        <script>
+            window.addEventListener("load", () => {
+                const loader = document.getElementById("loader");
+                if (loader) loader.style.display = "none";
+            });
+        </script>
+    </th:block>
+
+</body>
+
+</html>

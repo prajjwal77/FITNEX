@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main-content}, ~{::head-extra}, ~{::scripts})}">
+<head>
+    <title th:text="${product?.name + ' — FTINEX'}">Product — FTINEX</title>
+    <th:block th:fragment="head-extra"></th:block>
+</head>
+<body>
+<main th:fragment="main-content">
+    <div class="container py-5" th:if="${product != null}">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                <li class="breadcrumb-item"><a th:href="@{/shop}">Shop</a></li>
+                <li class="breadcrumb-item active" th:text="${product.name}"></li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <!-- Product Image -->
+            <div class="col-lg-6">
+                <div class="product-detail-img-wrap">
+                    <img th:src="${product.imageUrl != null ? product.imageUrl : 'https://via.placeholder.com/600x700/1a1a1a/ffffff?text=FTINEX'}"
+                         th:alt="${product.name}" class="img-fluid product-detail-img"/>
+                </div>
+            </div>
+
+            <!-- Product Info -->
+            <div class="col-lg-6">
+                <div class="product-category mb-2" th:text="${product.category?.name}"></div>
+                <h1 class="product-detail-name" th:text="${product.name}"></h1>
+                <div class="product-detail-price" th:text="'₹' + ${product.price}"></div>
+                <p class="text-muted mt-3" th:text="${product.description}"></p>
+
+                <!-- Add to Cart Form -->
+                <form th:action="@{/cart/add}" method="post" sec:authorize="isAuthenticated()">
+                    <input type="hidden" name="productId" th:value="${product.id}"/>
+
+                    <!-- Size Selection -->
+                    <div class="mb-3" th:if="${product.sizes != null}">
+                        <label class="form-label detail-label">SELECT SIZE</label>
+                        <div class="size-options">
+                            <div th:each="size : ${#strings.arraySplit(product.sizes, ',')}"
+                                 class="size-btn-wrap">
+                                <input type="radio" name="size"
+                                       th:value="${size}" th:id="'size-' + ${size}"
+                                       class="size-radio" required/>
+                                <label th:for="'size-' + ${size}"
+                                       th:text="${size}" class="size-btn"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color Selection -->
+                    <div class="mb-3" th:if="${product.colors != null}">
+                        <label class="form-label detail-label">SELECT COLOR</label>
+                        <div class="color-options">
+                            <div th:each="color : ${#strings.arraySplit(product.colors, ',')}"
+                                 class="color-btn-wrap">
+                                <input type="radio" name="color"
+                                       th:value="${color}" th:id="'color-' + ${color}"
+                                       class="color-radio" required/>
+                                <label th:for="'color-' + ${color}"
+                                       th:text="${color}" class="color-btn"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="mb-4">
+                        <label class="form-label detail-label">QUANTITY</label>
+                        <div class="qty-control">
+                            <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+                            <input type="number" name="quantity" id="qty" value="1" min="1"
+                                   th:max="${product.stockQuantity}" class="qty-input"/>
+                            <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-ftinex btn-lg"
+                                th:disabled="${!product.inStock}">
+                            <i class="bi bi-bag-plus me-2"></i>
+                            <span th:text="${product.inStock ? 'Add to Cart' : 'Out of Stock'}"></span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Login prompt for guests -->
+                <div sec:authorize="!isAuthenticated()" class="mt-4">
+                    <a th:href="@{/auth/login}" class="btn btn-ftinex btn-lg w-100">
+                        Login to Purchase
+                    </a>
+                </div>
+
+                <!-- Features -->
+                <div class="product-features mt-4">
+                    <div class="feature-item">
+                        <i class="bi bi-truck"></i>
+                        <span>Free shipping on orders above ₹999</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-arrow-return-left"></i>
+                        <span>30-day easy returns</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="bi bi-shield-check"></i>
+                        <span>Authentic FTINEX product</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        <div class="mt-6 pt-5" th:if="${!related.isEmpty()}">
+            <h3 class="section-title mb-4">YOU MAY ALSO LIKE</h3>
+            <div class="row g-4">
+                <div class="col-6 col-md-3" th:each="rp : ${related}">
+                    <div class="product-card">
+                        <a th:href="@{/product/{id}(id=${rp.id})}" class="product-img-link">
+                            <img th:src="${rp.imageUrl != null ? rp.imageUrl : 'https://via.placeholder.com/400x500/1a1a1a/ffffff?text=FTINEX'}"
+                                 th:alt="${rp.name}" class="product-img"/>
+                        </a>
+                        <div class="product-info">
+                            <h6 class="product-name" th:text="${rp.name}"></h6>
+                            <span class="product-price" th:text="'₹' + ${rp.price}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:fragment="scripts">
+<script>
+function changeQty(delta) {
+    const input = document.getElementById('qty');
+    const val = parseInt(input.value) + delta;
+    const max = parseInt(input.max) || 99;
+    input.value = Math.max(1, Math.min(val, max));
+}
+</script>
+</th:block>
+</body>
+</html>

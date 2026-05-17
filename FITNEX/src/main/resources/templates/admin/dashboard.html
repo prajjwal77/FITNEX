@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main-content}, ~{::head-extra}, ~{::scripts})}">
+<head>
+    <title>Admin — FTINEX</title>
+    <th:block th:fragment="head-extra"></th:block>
+</head>
+<body>
+<main th:fragment="main-content">
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2">
+                <div class="admin-sidebar">
+                    <h6 class="admin-sidebar-title">ADMIN PANEL</h6>
+                    <ul class="list-unstyled admin-nav">
+                        <li><a th:href="@{/admin}" class="active"><i class="bi bi-grid me-2"></i>Dashboard</a></li>
+                        <li><a th:href="@{/admin/products}"><i class="bi bi-box me-2"></i>Products</a></li>
+                        <li><a th:href="@{/admin/orders}"><i class="bi bi-receipt me-2"></i>Orders</a></li>
+                        <li><a th:href="@{/admin/users}"><i class="bi bi-people me-2"></i>Users</a></li>
+                        <li><hr/></li>
+                        <li><a th:href="@{/}"><i class="bi bi-shop me-2"></i>View Store</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-10">
+                <div class="admin-header mb-4">
+                    <h2 class="section-title">DASHBOARD</h2>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="stat-card stat-products">
+                            <div class="stat-icon"><i class="bi bi-box-seam"></i></div>
+                            <div class="stat-number" th:text="${totalProducts}">0</div>
+                            <div class="stat-label">Total Products</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card stat-orders">
+                            <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+                            <div class="stat-number" th:text="${totalOrders}">0</div>
+                            <div class="stat-label">Total Orders</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card stat-users">
+                            <div class="stat-icon"><i class="bi bi-people"></i></div>
+                            <div class="stat-number" th:text="${totalUsers}">0</div>
+                            <div class="stat-label">Registered Users</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Orders -->
+                <div class="admin-panel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="panel-title mb-0">RECENT ORDERS</h5>
+                        <a th:href="@{/admin/orders}" class="btn-text-link">View All</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table admin-table">
+                            <thead>
+                                <tr>
+                                    <th>#Order</th>
+                                    <th>Customer</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="order : ${recentOrders}">
+                                    <td th:text="'#' + ${order.id}"></td>
+                                    <td th:text="${order.user.fullName}"></td>
+                                    <td th:text="'₹' + ${order.totalAmount}"></td>
+                                    <td>
+                                        <span class="order-status-badge"
+                                              th:classappend="'status-' + ${order.status.toString().toLowerCase()}"
+                                              th:text="${order.status}"></span>
+                                    </td>
+                                    <td th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy')}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:fragment="scripts"></th:block>
+</body>
+</html>
